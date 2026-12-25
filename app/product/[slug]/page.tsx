@@ -2,17 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { formatINR, getProduct, productDrape, type Product } from "@/lib/products";
+import { formatINR, productDrape, type Product } from "@/lib/products";
 import { fetchProduct } from "@/lib/api";
 import AddToCartButton from "./AddToCartButton";
 
 /**
  * Product detail page for static export on shared hosting.
- * Sample slugs are pre-rendered; products added later via the back
- * office are served by the "__shell__" export through the .htaccess
- * rewrite in public/.htaccess. Either way the slug is read from the
- * URL and the product is fetched from the PHP/MySQL API, falling back
- * to the sample catalogue when the API is not deployed yet.
+ * Every product is served by the "__shell__" export through the
+ * rewrite in public/.htaccess. The slug is read from the URL and the
+ * product is fetched from the PHP/MySQL API.
  */
 export default function ProductPage() {
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
@@ -21,8 +19,6 @@ export default function ProductPage() {
     const slug = decodeURIComponent(
       window.location.pathname.replace(/\/+$/, "").split("/").pop() ?? "",
     );
-    // Instant paint for samples, then live data replaces it.
-    setProduct(getProduct(slug));
     let cancelled = false;
     fetchProduct(slug).then((live) => {
       if (!cancelled) setProduct(live);

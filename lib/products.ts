@@ -1,9 +1,9 @@
 /**
  * Product type shared by the storefront, back office and the PHP/MySQL
- * API (api/). The sample catalogue below is only a fallback: when the
- * API is reachable, live products from MySQL replace it (see lib/api.ts).
+ * API (api/), plus display helpers.
  *
- * NOTE: every product below is SAMPLE data with placeholder prices.
+ * NOTE: the `products` array is SAMPLE data used only by the back office
+ * preview (see AdminGuard). Never render it on customer-facing pages.
  */
 
 export type Category = "Silk" | "Cotton" | "Daily Wear" | "Festive";
@@ -28,6 +28,10 @@ export interface Product {
   drape?: string;
   featured?: boolean;
 }
+
+/** Shown on customer pages while the shop has no live products. */
+export const arrivingSoonMessage =
+  "Our opening collection is arriving soon. Please check back shortly.";
 
 export const categories: Category[] = ["Silk", "Cotton", "Daily Wear", "Festive"];
 
@@ -156,13 +160,6 @@ export const products: Product[] = [
     images: [],
   },
 ];
-
-/** Products customers can see. */
-export const activeProducts = products.filter((p) => p.status === "live");
-
-export function getProduct(slug: string): Product | undefined {
-  return activeProducts.find((p) => p.slug === slug);
-}
 
 export function formatINR(amount: number): string {
   return "₹" + amount.toLocaleString("en-IN");

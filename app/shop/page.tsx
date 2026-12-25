@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
-import { activeProducts, categories, type Category, type Product } from "@/lib/products";
+import { arrivingSoonMessage, categories, type Category, type Product } from "@/lib/products";
 import { fetchProducts } from "@/lib/api";
 
 type Filter = Category | "All";
@@ -14,16 +14,14 @@ function ShopContent() {
   const [filter, setFilter] = useState<Filter>(
     categories.includes(initial as Category) ? (initial as Category) : "All",
   );
-  const [all, setAll] = useState<Product[]>(activeProducts);
-  const [isSample, setIsSample] = useState(true);
+  const [all, setAll] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    fetchProducts().then(({ products, isSample }) => {
+    fetchProducts().then((products) => {
       if (cancelled) return;
       setAll(products);
-      setIsSample(isSample);
       setLoading(false);
     });
     return () => {
@@ -41,9 +39,7 @@ function ShopContent() {
       <div className="kicker">Shop</div>
       <h2 className="section-title">All sarees</h2>
       <p className="sub">
-        {isSample
-          ? "Sample catalogue — real sarees, photos and prices arrive with the opening collection."
-          : "Every saree currently in the shop, fresh from the seller's shelf."}
+        Every saree currently in the shop, fresh from the seller&apos;s shelf.
       </p>
 
       <div className="filters" role="tablist" aria-label="Filter by category">
@@ -61,8 +57,10 @@ function ShopContent() {
         ))}
       </div>
 
-      {loading && visible.length === 0 ? (
+      {loading ? (
         <p className="empty-state">Loading sarees…</p>
+      ) : all.length === 0 ? (
+        <p className="empty-state">{arrivingSoonMessage}</p>
       ) : visible.length === 0 ? (
         <p className="empty-state">No sarees in this collection yet.</p>
       ) : (

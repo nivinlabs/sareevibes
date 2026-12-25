@@ -22,9 +22,9 @@ sareevibes.com (Hostinger shared hosting, public_html/)
 └── MySQL             products, admin_users, orders, order_items
 ```
 
-- The frontend fetches live products from `/api` at runtime and falls back
-  to built-in sample products when the API is unreachable or empty, so the
-  site always renders.
+- The frontend fetches live products from `/api` at runtime. When the API
+  is unreachable or has no products, customers see an "arriving soon"
+  message — never sample products.
 - Seller auth is a PHP session (httponly + SameSite cookie, `password_hash`,
   CSRF token on every mutation, prepared statements everywhere).
 - Product pages for sarees added after deployment work without a rebuild:
@@ -39,8 +39,8 @@ npm run dev        # storefront + back office UI on http://localhost:3000
 npm run build      # static export into out/
 ```
 
-Without a reachable API the shop shows sample products and the back office
-shows a preview. To develop against the deployed API, set
+Without a reachable API the shop shows its empty state and the back office
+shows a preview with sample data. To develop against the deployed API, set
 `NEXT_PUBLIC_API_BASE=https://sareevibes.com/api` in `.env.local` and add
 `http://localhost:3000` to `allowed_origins` in the server's
 `api/config.php`.
@@ -107,5 +107,5 @@ redeploys automatically. No manual build or upload.
 
 - `index.html` in the repo root is the Phase 0 static page, superseded by
   the Next.js app; it can be deleted in the GitHub UI.
-- Sample products in `lib/products.ts` are placeholders with sample prices,
-  shown only until real products are added through the back office.
+- Sample products in `lib/products.ts` are placeholders used only by the
+  back office preview when the API is unreachable.

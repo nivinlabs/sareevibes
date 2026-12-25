@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
-import { activeProducts, categories, categoryDrapes, type Product } from "@/lib/products";
+import { arrivingSoonMessage, categories, categoryDrapes, type Product } from "@/lib/products";
 import { fetchProducts } from "@/lib/api";
 
 const categoryBlurb: Record<string, string> = {
@@ -14,20 +14,15 @@ const categoryBlurb: Record<string, string> = {
 };
 
 export default function HomePage() {
-  // Start with samples so the static page renders instantly, then swap
-  // in live products from the PHP/MySQL API when it responds.
-  const [featured, setFeatured] = useState<Product[]>(
-    activeProducts.filter((p) => p.featured),
-  );
-  const [isSample, setIsSample] = useState(true);
+  // null while live products are loading from the PHP/MySQL API.
+  const [featured, setFeatured] = useState<Product[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetchProducts().then(({ products, isSample }) => {
+    fetchProducts().then((products) => {
       if (cancelled) return;
       const picked = products.filter((p) => p.featured);
       setFeatured((picked.length > 0 ? picked : products).slice(0, 8));
-      setIsSample(isSample);
     });
     return () => {
       cancelled = true;
@@ -91,16 +86,20 @@ export default function HomePage() {
       <section style={{ paddingTop: 0 }}>
         <div className="kicker">Handpicked</div>
         <h2 className="section-title">Featured sarees</h2>
-        <p className="sub">
-          {isSample
-            ? "A first look at the opening collection. Sample products shown while the real catalogue is being loaded."
-            : "Handpicked favourites from the current collection."}
-        </p>
-        <div className="grid">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {featured === null ? (
+          <p className="empty-state">Loading sarees…</p>
+        ) : featured.length === 0 ? (
+          <p className="empty-state">{arrivingSoonMessage}</p>
+        ) : (
+          <>
+            <p className="sub">Handpicked favourites from the current collection.</p>
+            <div className="grid">
+              {featured.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </>
+        )}
       </section>
     </>
   );

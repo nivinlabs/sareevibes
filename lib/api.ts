@@ -2,18 +2,11 @@
  * Typed client for the SareeVibes PHP/MySQL API (see api/ in this repo).
  *
  * Base URL: NEXT_PUBLIC_API_BASE, default "/api" (same domain on
- * Hostinger). Public reads fall back to the sample catalogue when the
- * API is unreachable, so the static site still renders before the
- * backend is deployed. Admin calls never fall back — they throw
- * ApiError with the server's message.
+ * Hostinger). Public reads only ever return real products; when the API
+ * is unreachable they resolve to an empty result so the storefront shows
+ * its empty state. Admin calls throw ApiError with the server's message.
  */
-import {
-  activeProducts,
-  getProduct as getSampleProduct,
-  products as sampleProducts,
-  type Category,
-  type Product,
-} from "./products";
+import type { Category, Product } from "./products";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "/api").replace(/\/$/, "");
 
@@ -64,50 +57,28 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data;
 }
 
-/* ---------------- Public catalogue (sample fallback) ---------------- */
+/* ---------------- Public catalogue ---------------- */
 
-export interface CatalogueResult {
-  products: Product[];
-  /** true when these are the built-in samples because the API is down. */
-  isSample: boolean;
-}
-
-export async function fetchProducts(category?: Category): Promise<CatalogueResult> {
+/** Live products, or an empty list when there are none or the API is down. */
+export async function fetchProducts(category?: Category): Promise<Product[]> {
   try {
     const qs = category ? `?category=${encodeURIComponent(category)}` : "";
-    const data = await request<{ products: Product[] }>(`/products.php${qs}`);
-    if (data.products.length > 0) {
-      return { products: data.products, isSample: false };
-    }
-    // API is live but the seller has not added products yet — show the
-    // samples as a preview rather than an empty shop.
-    return {
-      products: category
-        ? activeProducts.filter((p) => p.category === category)
-        : activeProducts,
-      isSample: true,
-    };
+    const data = await request<{ products?: Product[] }>(`/products.php${qs}`);
+    return Array.isArray(data.products) ? data.products : [];
   } catch {
-    return {
-      products: category
-        ? activeProducts.filter((p) => p.category === category)
-        : activeProducts,
-      isSample: true,
-    };
+    return [];
   }
 }
 
+/** A live product, or null when it does not exist or the API is down. */
 export async function fetchProduct(slug: string): Promise<Product | null> {
   try {
-    const data = await request<{ product: Product }>(
+    const data = await request<{ product?: Product }>(
       `/products.php?slug=${encodeURIComponent(slug)}`,
     );
-    return data.product;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      return getSampleProduct(slug) ?? null;
-    }
-    return getSampleProduct(slug) ?? null;
+    return data.product ?? null;
+  } catch {
+    return null;
   }
 }
 
@@ -183,6 +154,3 @@ export async function adminUploadImage(file: File): Promise<string> {
   });
   return data.path;
 }
-
-/** Sample catalogue, for admin preview when the API is not deployed yet. */
-export const sampleCatalogue = sampleProducts;
