@@ -5,6 +5,7 @@ import Link from "next/link";
 import SareePhoto from "@/components/SareePhoto";
 import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { fetchProduct } from "@/lib/api";
+import { whatsappOrderUrl } from "@/lib/whatsappOrder";
 import AddToCartButton from "./AddToCartButton";
 
 /**
@@ -89,6 +90,18 @@ export default function ProductPage() {
           )}
         </div>
         <AddToCartButton product={product} disabled={!product.available} />
+        {product.available && (
+          <p style={{ marginTop: 14 }}>
+            <a
+              className="btn btn-outline"
+              href={whatsappOrderUrl([{ name: product.name, price: product.price, qty: 1 }])}
+              target="_blank"
+              rel="noopener"
+            >
+              Order on WhatsApp
+            </a>
+          </p>
+        )}
         <p style={{ marginTop: 22 }}>
           <Link href="/shop" style={{ color: "var(--maroon)", textDecoration: "underline" }}>
             ← Continue shopping

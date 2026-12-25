@@ -31,7 +31,8 @@ export default function PrivacyPage() {
       <h2>Your cart</h2>
       <p>
         The sarees you add to your cart are saved in your own browser, so they are still
-        there when you come back. Your cart is not sent to us. You can clear it by removing
+        there when you come back. It is not sent to us unless you
+        choose “Order on WhatsApp”, which types your order into a message for you to send. You can clear it by removing
         the sarees or by clearing this site&apos;s data in your browser.
       </p>
 
@@ -57,8 +58,9 @@ export default function PrivacyPage() {
 
       <h2>Orders and payments</h2>
       <p>
-        Online checkout is not open yet, so this website does not collect delivery or payment
-        details. We will update this page before that changes.
+        Orders are placed by messaging us on WhatsApp. We use the details you share there to
+        handle your order. Online checkout is not open yet, so this website itself does not
+        collect delivery or payment details. We will update this page before that changes.
       </p>
 
       <h2>Contact</h2>

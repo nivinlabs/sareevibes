@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { formatINR } from "@/lib/products";
+import { deliveryNote, whatsappOrderUrl } from "@/lib/whatsappOrder";
 
 export default function CartPage() {
   const { lines, total, setQty, remove } = useCart();
@@ -61,13 +62,20 @@ export default function CartPage() {
           </div>
 
           <div className="notice">
-            Online checkout with UPI &amp; cards (Razorpay) is coming in the next
-            phase. Until then, this cart is a preview of how ordering will work.
+            {deliveryNote(lines)}
+            <br />
+            The button below opens WhatsApp with your order typed in. Send the message to
+            place your order with us. Online checkout is coming soon.
           </div>
 
-          <button type="button" className="btn btn-maroon" disabled>
-            Checkout — Coming Soon
-          </button>
+          <a
+            className="btn btn-maroon"
+            href={whatsappOrderUrl(lines)}
+            target="_blank"
+            rel="noopener"
+          >
+            Order on WhatsApp
+          </a>
         </>
       )}
     </div>
