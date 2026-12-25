@@ -45,19 +45,42 @@ shows a preview. To develop against the deployed API, set
 `http://localhost:3000` to `allowed_origins` in the server's
 `api/config.php`.
 
-## Deployment to Hostinger (Business shared hosting)
+## Deployment (GitHub Actions → deploy branch → Hostinger)
 
-One-time setup:
+Hostinger's Git auto-deploy only *copies* files into `public_html/` — shared
+hosting cannot run `next build`, and it cannot create the MySQL database or
+`api/config.php`. So the build happens in GitHub Actions
+(`.github/workflows/deploy.yml`):
 
-1. **Create the database** — hPanel → Databases → MySQL Databases: create a
+```
+push to main
+  → GitHub Actions: npm ci && npm run build
+  → assembles built frontend (out/) + api/ + uploads/.htaccess
+  → force-pushes that ready-to-serve tree to the orphan `deploy` branch
+  → Hostinger Git auto-deploy pulls the `deploy` branch into public_html/
+```
+
+The `deploy` branch root contains `index.html`, `.htaccess`, `_next/`,
+`api/*.php` and `uploads/.htaccess` — no source code, no `node_modules`,
+and never `api/config.php` (DB credentials exist only on the server).
+Product photos are not in git either; they live in `uploads/` on the
+server. Caution: because Hostinger deploys by syncing the branch, keep
+server-only files (`api/config.php`, `uploads/*` photos) in mind — if a
+deploy ever removes them, restore `config.php` from your copy and re-upload
+photos; the database itself is untouched by deploys.
+
+### One-time Hostinger setup (needs the account owner's action)
+
+1. **Point Git deploy at the `deploy` branch** — hPanel → Websites →
+   sareevibes.com → Git: set the branch to `deploy` (not `main`; `main`
+   contains source code, so deploying it puts source files in the site
+   root instead of the built store).
+2. **Create the database** — hPanel → Databases → MySQL Databases: create a
    database and user, and note the database name, username and password.
-2. **Import the schema** — hPanel → Databases → phpMyAdmin → select the new
+3. **Import the schema** — hPanel → Databases → phpMyAdmin → select the new
    database → Import → upload `api/schema.sql`.
-3. **Upload the site** — build locally (`npm run build`), then upload the
-   *contents* of `out/` plus the `api/` and `uploads/` folders into
-   `public_html/` for sareevibes.com (hPanel File Manager or FTP).
 4. **Configure the API** — in File Manager, copy `api/config.example.php`
-   to `api/config.php` and fill in the MySQL credentials from step 1.
+   to `api/config.php` and fill in the MySQL credentials from step 2.
    `config.php` is git-ignored; never commit it or paste the DB password
    into chat/email.
 5. **Create the seller login** — open `https://sareevibes.com/api/install.php`,
@@ -66,16 +89,8 @@ One-time setup:
 6. **Log in** at `https://sareevibes.com/admin/login` and add real sarees
    with photos, prices and stock. They appear in the shop instantly.
 
-Updates after that: rebuild (`npm run build`) and re-upload `out/` contents;
-re-upload `api/` only when the PHP code changes. Uploaded photos and
-`api/config.php` on the server are never overwritten by these steps.
-
-### GitHub deploy note
-
-Hostinger's Git deployment can pull this repo, but the frontend must be
-built (`out/`) before it can be served — shared hosting cannot run
-`next build` or a Node server. Until a build step is wired up (e.g. GitHub
-Actions building `out/` and FTP-uploading it), deploy by uploading as above.
+After that, updates are just: push to `main` → the site rebuilds and
+redeploys automatically. No manual build or upload.
 
 ## Roadmap
 
