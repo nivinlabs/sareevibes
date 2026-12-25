@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
-import { arrivingSoonMessage, categories, categoryDrapes, type Product } from "@/lib/products";
+import { arrivingSoonMessage, categories, categoryDrapes, type StorefrontProduct } from "@/lib/products";
 import { fetchProducts } from "@/lib/api";
 
 const categoryBlurb: Record<string, string> = {
@@ -15,7 +15,7 @@ const categoryBlurb: Record<string, string> = {
 
 export default function HomePage() {
   // null while live products are loading from the PHP/MySQL API.
-  const [featured, setFeatured] = useState<Product[] | null>(null);
+  const [featured, setFeatured] = useState<StorefrontProduct[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;

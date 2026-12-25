@@ -5,6 +5,7 @@
 
 export type Category = "Silk" | "Cotton" | "Daily Wear" | "Festive";
 
+/** Full product as returned by the admin API, including the stock count. */
 export interface Product {
   id: string;
   slug: string;
@@ -26,6 +27,12 @@ export interface Product {
   featured?: boolean;
 }
 
+/**
+ * Product as returned by the public API: customers only learn whether it
+ * is available, never the stock count.
+ */
+export type StorefrontProduct = Omit<Product, "stock"> & { available: boolean };
+
 /** Shown on customer pages while the shop has no live products. */
 export const arrivingSoonMessage =
   "Our opening collection is arriving soon. Please check back shortly.";
@@ -44,6 +51,6 @@ export const categoryDrapes: Record<Category, string> = {
   Festive: "linear-gradient(140deg,#5b1a7a,#9b3fa8 55%,#e8a13f)",
 };
 
-export function productDrape(product: Product): string {
+export function productDrape(product: Pick<Product, "drape" | "category">): string {
   return product.drape ?? categoryDrapes[product.category];
 }

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
-import { arrivingSoonMessage, categories, type Category, type Product } from "@/lib/products";
+import { arrivingSoonMessage, categories, type Category, type StorefrontProduct } from "@/lib/products";
 import { fetchProducts } from "@/lib/api";
 
 type Filter = Category | "All";
@@ -14,7 +14,7 @@ function ShopContent() {
   const [filter, setFilter] = useState<Filter>(
     categories.includes(initial as Category) ? (initial as Category) : "All",
   );
-  const [all, setAll] = useState<Product[]>([]);
+  const [all, setAll] = useState<StorefrontProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

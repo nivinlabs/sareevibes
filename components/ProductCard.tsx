@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { formatINR, productDrape, type Product } from "@/lib/products";
+import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { useCart } from "./CartProvider";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product }: { product: StorefrontProduct }) {
   const { add } = useCart();
-  const outOfStock = product.stock <= 0;
+  const outOfStock = !product.available;
   const photo = product.images[0];
   return (
     <article className="card">

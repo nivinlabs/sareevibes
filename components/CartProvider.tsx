@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Product } from "@/lib/products";
+import type { StorefrontProduct } from "@/lib/products";
 
 /**
  * Cart lines store a snapshot of the product (name/price/photo) so the
@@ -29,7 +29,7 @@ interface CartContextValue {
   lines: CartLine[];
   count: number;
   total: number;
-  add: (product: Product) => void;
+  add: (product: StorefrontProduct) => void;
   remove: (productId: string) => void;
   setQty: (productId: string, qty: number) => void;
   clear: () => void;
@@ -56,7 +56,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, hydrated]);
 
-  const add = useCallback((product: Product) => {
+  const add = useCallback((product: StorefrontProduct) => {
     setLines((prev) => {
       const existing = prev.find((l) => l.id === product.id);
       if (existing) {

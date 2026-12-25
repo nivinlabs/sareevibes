@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { formatINR, productDrape, type Product } from "@/lib/products";
+import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { fetchProduct } from "@/lib/api";
 import AddToCartButton from "./AddToCartButton";
 
@@ -13,7 +13,7 @@ import AddToCartButton from "./AddToCartButton";
  * product is fetched from the PHP/MySQL API.
  */
 export default function ProductPage() {
-  const [product, setProduct] = useState<Product | null | undefined>(undefined);
+  const [product, setProduct] = useState<StorefrontProduct | null | undefined>(undefined);
 
   useEffect(() => {
     const slug = decodeURIComponent(
@@ -77,13 +77,13 @@ export default function ProductPage() {
           <div>
             <b>Colour:</b> {product.colour}
           </div>
-          {product.stock <= 0 && (
+          {!product.available && (
             <div>
               <b>Availability:</b> Out of stock
             </div>
           )}
         </div>
-        <AddToCartButton product={product} disabled={product.stock <= 0} />
+        <AddToCartButton product={product} disabled={!product.available} />
         <p style={{ marginTop: 22 }}>
           <Link href="/shop" style={{ color: "var(--maroon)", textDecoration: "underline" }}>
             ← Continue shopping

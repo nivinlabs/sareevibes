@@ -6,6 +6,8 @@ declare(strict_types=1);
  *   GET /api/products.php                 → list, newest first
  *   GET /api/products.php?category=Silk   → list filtered by category
  *   GET /api/products.php?slug=my-saree   → single product
+ *
+ * Responses carry an `available` boolean, never the stock count.
  */
 require_once __DIR__ . '/helpers.php';
 
@@ -27,7 +29,7 @@ if ($slug !== '') {
     if (!$row) {
         sv_json(['error' => 'Product not found.'], 404);
     }
-    sv_json(['product' => sv_product_out($row)]);
+    sv_json(['product' => sv_public_product_out($row)]);
 }
 
 $category = trim((string) ($_GET['category'] ?? ''));
@@ -44,5 +46,5 @@ if ($category !== '' && in_array($category, SV_CATEGORIES, true)) {
     );
 }
 
-$products = array_map('sv_product_out', $stmt->fetchAll());
+$products = array_map('sv_public_product_out', $stmt->fetchAll());
 sv_json(['products' => $products]);

@@ -6,7 +6,7 @@
  * is unreachable they resolve to an empty result so the storefront shows
  * its empty state. Admin calls throw ApiError with the server's message.
  */
-import type { Category, Product } from "./products";
+import type { Category, Product, StorefrontProduct } from "./products";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "/api").replace(/\/$/, "");
 
@@ -60,10 +60,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 /* ---------------- Public catalogue ---------------- */
 
 /** Live products, or an empty list when there are none or the API is down. */
-export async function fetchProducts(category?: Category): Promise<Product[]> {
+export async function fetchProducts(category?: Category): Promise<StorefrontProduct[]> {
   try {
     const qs = category ? `?category=${encodeURIComponent(category)}` : "";
-    const data = await request<{ products?: Product[] }>(`/products.php${qs}`);
+    const data = await request<{ products?: StorefrontProduct[] }>(`/products.php${qs}`);
     return Array.isArray(data.products) ? data.products : [];
   } catch {
     return [];
@@ -71,9 +71,9 @@ export async function fetchProducts(category?: Category): Promise<Product[]> {
 }
 
 /** A live product, or null when it does not exist or the API is down. */
-export async function fetchProduct(slug: string): Promise<Product | null> {
+export async function fetchProduct(slug: string): Promise<StorefrontProduct | null> {
   try {
-    const data = await request<{ product?: Product }>(
+    const data = await request<{ product?: StorefrontProduct }>(
       `/products.php?slug=${encodeURIComponent(slug)}`,
     );
     return data.product ?? null;

@@ -251,7 +251,11 @@ function sv_validate_product(array $in): array
     ], []];
 }
 
-/** Shape a products DB row for JSON output (matches the frontend Product type). */
+/**
+ * Shape a products DB row for admin JSON output, including the exact stock
+ * count (matches the frontend Product type). Public endpoints must use
+ * sv_public_product_out() instead.
+ */
 function sv_product_out(array $row): array
 {
     $images = [];
@@ -278,4 +282,17 @@ function sv_product_out(array $row): array
         'created_at'  => $row['created_at'] ?? null,
         'updated_at'  => $row['updated_at'] ?? null,
     ];
+}
+
+/**
+ * Shape a products DB row for public JSON output (matches the frontend
+ * StorefrontProduct type). Customers only learn whether a product is
+ * available, never the stock count.
+ */
+function sv_public_product_out(array $row): array
+{
+    $product = sv_product_out($row);
+    $product['available'] = $product['stock'] > 0;
+    unset($product['stock']);
+    return $product;
 }

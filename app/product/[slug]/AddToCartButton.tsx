@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
-import type { Product } from "@/lib/products";
+import type { StorefrontProduct } from "@/lib/products";
 
 export default function AddToCartButton({
   product,
   disabled,
 }: {
-  product: Product;
+  product: StorefrontProduct;
   disabled?: boolean;
 }) {
   const { add } = useCart();
