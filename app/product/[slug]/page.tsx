@@ -77,10 +77,11 @@ export default function ProductPage() {
           <div>
             <b>Colour:</b> {product.colour}
           </div>
-          <div>
-            <b>Availability:</b>{" "}
-            {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
-          </div>
+          {product.stock <= 0 && (
+            <div>
+              <b>Availability:</b> Out of stock
+            </div>
+          )}
         </div>
         <AddToCartButton product={product} disabled={product.stock <= 0} />
         <p style={{ marginTop: 22 }}>
