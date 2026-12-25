@@ -1,0 +1,71 @@
+name: Build and publish deploy branch
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-branch
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static export
+        run: npm run build
+
+      - name: Assemble deploy directory
+        run: |
+          set -euo pipefail
+          rm -rf deploy-dir
+          mkdir -p deploy-dir
+          cp -a out/. deploy-dir/
+          mkdir -p deploy-dir/api
+          cp -a api/. deploy-dir/api/
+          rm -f deploy-dir/api/config.php
+          mkdir -p deploy-dir/uploads
+          cp -a uploads/.htaccess deploy-dir/uploads/.htaccess
+          test -f deploy-dir/index.html
+          test -f deploy-dir/.htaccess
+          test -f deploy-dir/api/products.php
+          test -f deploy-dir/uploads/.htaccess
+          test ! -e deploy-dir/api/config.php
+          test ! -e deploy-dir/node_modules
+          test ! -e deploy-dir/app
+          echo "Deploy tree (top levels):"
+          find deploy-dir -maxdepth 2 | sort
+
+      - name: Publish to orphan deploy branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd deploy-dir
+          git init -q -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy build from main @ ${GITHUB_SHA}"
+          git push --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:deploy
