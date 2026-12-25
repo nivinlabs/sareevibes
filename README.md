@@ -26,6 +26,11 @@ sareevibes.com (Hostinger shared hosting, public_html/)
 - The frontend fetches live products from `/api` at runtime. When the API
   is unreachable or has no products, customers see an "arriving soon"
   message — never sample products.
+- "Choose by border" (Elephant / Peacock / Classic gold) is worked out from
+  each saree's name and description in `lib/borders.ts`, so name new sarees
+  after their border, e.g. "Red Saree with Gold Elephant Border".
+- WhatsApp number, delivery/returns summaries and (still missing) address live
+  in `lib/storeInfo.ts`; the full rules are in `app/delivery-and-returns/`.
 - Seller auth is a PHP session (httponly + SameSite cookie, `password_hash`,
   CSRF token on every mutation, prepared statements everywhere).
 - Product pages for sarees added after deployment work without a rebuild:
@@ -121,7 +126,7 @@ redeploys automatically. No manual build or upload.
 - [x] Phase 2 — PHP/MySQL API, seller login, product CRUD + photo upload,
       static export for shared hosting
 - [ ] Deploy: MySQL database + config + first seller account (steps above)
-- [ ] Real products: photos, names, prices, stock; WhatsApp ordering number
+- [ ] Real products: photos, names, prices, stock; WhatsApp contact number
 - [ ] Phase 3 — Razorpay checkout (UPI/cards) + COD, order management in
       the back office (orders tables already in the schema)
 - [ ] Customer accounts, coupons, invoices, Instagram link, reviews

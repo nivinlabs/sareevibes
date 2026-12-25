@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { useCart } from "./CartProvider";
+import SareePhoto from "./SareePhoto";
 
 export default function ProductCard({ product }: { product: StorefrontProduct }) {
   const { add } = useCart();
@@ -12,10 +13,7 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
     <article className="card">
       <Link href={`/product/${product.slug}`}>
         {photo ? (
-          // Plain <img>: photos are served by /api/image.php on the same
-          // shared hosting; next/image optimisation needs a server.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="card-photo" src={photo} alt={product.name} loading="lazy" />
+          <SareePhoto src={photo} alt={product.name} />
         ) : (
           <div
             className="drape"

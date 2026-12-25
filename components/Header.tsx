@@ -8,16 +8,14 @@ export default function Header() {
   return (
     <header className="site-header">
       <Link href="/" className="logo">
-        Saree<span>Vibes</span>
+        SareeVibes
       </Link>
-      <nav className="site-nav">
-        <Link href="/shop">Shop</Link>
-        <Link href="/shop?category=Silk">Silk</Link>
-        <Link href="/shop?category=Cotton">Cotton</Link>
+      <nav className="site-nav" aria-label="Main">
+        <Link href="/shop">Sarees</Link>
+        <Link href="/#about">About</Link>
+        {/* The contact block is the footer, which is on every page. */}
+        <a href="#contact">Contact</a>
         <Link href="/cart">Cart{count > 0 ? ` (${count})` : ""}</Link>
-        <Link href="/admin" className="nav-admin">
-          Seller
-        </Link>
       </nav>
     </header>
   );

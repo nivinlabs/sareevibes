@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import SareePhoto from "@/components/SareePhoto";
 import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { fetchProduct } from "@/lib/api";
 import AddToCartButton from "./AddToCartButton";
@@ -48,8 +49,12 @@ export default function ProductPage() {
   return (
     <div className="product-detail">
       {photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="product-photo" src={photo} alt={product.name} />
+        <div className="product-photo">
+          <SareePhoto src={photo} alt={product.name} eager />
+          <a href={photo} target="_blank" rel="noopener">
+            See the full photo
+          </a>
+        </div>
       ) : (
         <div
           className="drape"
