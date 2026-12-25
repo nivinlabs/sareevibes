@@ -9,7 +9,7 @@ const nextConfig = {
   trailingSlash: true,
   images: {
     // No image-optimisation server on shared hosting; product photos
-    // are served as-is from /uploads.
+    // are served as-is by /api/image.php.
     unoptimized: true,
   },
 };

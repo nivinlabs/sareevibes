@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS products (
     description TEXT NOT NULL,
     status      ENUM('live','draft') NOT NULL DEFAULT 'draft',
     featured    TINYINT(1) NOT NULL DEFAULT 0,
-    images      JSON NULL COMMENT 'JSON array of image paths, e.g. ["/uploads/abc.jpg"]',
+    images      JSON NULL COMMENT 'JSON array of image paths, e.g. ["/api/image.php?f=abc.jpg"]',
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),

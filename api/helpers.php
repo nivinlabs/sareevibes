@@ -140,6 +140,49 @@ function sv_unique_slug(PDO $pdo, string $base, ?int $excludeId = null): string
     }
 }
 
+/** Allowed photo extensions and the Content-Type each is served with. */
+const SV_IMAGE_TYPES = [
+    'jpg'  => 'image/jpeg',
+    'jpeg' => 'image/jpeg',
+    'png'  => 'image/png',
+    'webp' => 'image/webp',
+    'gif'  => 'image/gif',
+];
+
+/**
+ * Photo storage, one level above public_html so Git deploys cannot delete
+ * it. Deliberately not configurable: older configs carry an `upload_dir`
+ * inside public_html, which must not be honoured.
+ */
+function sv_upload_dir(): string
+{
+    return dirname(__DIR__, 2) . '/sareevibes-uploads';
+}
+
+/** True for a bare image filename: no slashes, no leading dot, known extension. */
+function sv_is_image_name(string $name): bool
+{
+    return preg_match('/^[A-Za-z0-9_-][A-Za-z0-9._-]*\.([A-Za-z]+)$/D', $name, $m) === 1
+        && isset(SV_IMAGE_TYPES[strtolower($m[1])]);
+}
+
+function sv_image_url(string $name): string
+{
+    return '/api/image.php?f=' . $name;
+}
+
+/** Current URL for a stored image path (also old /uploads/ ones); null if invalid. */
+function sv_normalise_image(mixed $img): ?string
+{
+    foreach (['/api/image.php?f=', '/uploads/'] as $prefix) {
+        if (is_string($img) && str_starts_with($img, $prefix)) {
+            $name = substr($img, strlen($prefix));
+            return sv_is_image_name($name) ? sv_image_url($name) : null;
+        }
+    }
+    return null;
+}
+
 const SV_CATEGORIES = ['Silk', 'Cotton', 'Daily Wear', 'Festive'];
 
 /**
@@ -185,11 +228,7 @@ function sv_validate_product(array $in): array
 
     $images = [];
     if (isset($in['images']) && is_array($in['images'])) {
-        foreach ($in['images'] as $img) {
-            if (is_string($img) && preg_match('#^/uploads/[A-Za-z0-9._-]+$#', $img)) {
-                $images[] = $img;
-            }
-        }
+        $images = array_filter(array_map('sv_normalise_image', $in['images']));
         $images = array_slice(array_values(array_unique($images)), 0, 8);
     }
 
@@ -219,7 +258,7 @@ function sv_product_out(array $row): array
     if (!empty($row['images'])) {
         $decoded = json_decode((string) $row['images'], true);
         if (is_array($decoded)) {
-            $images = array_values(array_filter($decoded, 'is_string'));
+            $images = array_values(array_filter(array_map('sv_normalise_image', $decoded)));
         }
     }
     return [

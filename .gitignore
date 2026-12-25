@@ -10,6 +10,7 @@ next-env.d.ts
 
 # Real API config with DB credentials — server only, never commit.
 api/config.php
+sareevibes-config.php
 
 # Uploaded product photos live on the server, not in git.
 uploads/*

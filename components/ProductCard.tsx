@@ -12,7 +12,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="card">
       <Link href={`/product/${product.slug}`}>
         {photo ? (
-          // Plain <img>: photos are served from /uploads on the same
+          // Plain <img>: photos are served by /api/image.php on the same
           // shared hosting; next/image optimisation needs a server.
           // eslint-disable-next-line @next/next/no-img-element
           <img className="card-photo" src={photo} alt={product.name} loading="lazy" />

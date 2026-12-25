@@ -16,9 +16,10 @@ sareevibes.com (Hostinger shared hosting, public_html/)
 │   ├── products.php        public catalogue (live products only)
 │   ├── admin/login.php     seller login (PHP session)
 │   ├── admin/products.php  create / edit / delete products
-│   ├── admin/upload.php    product photo upload → uploads/
+│   ├── admin/upload.php    product photo upload → ../sareevibes-uploads/
+│   ├── image.php           serves uploaded photos (?f=<filename>)
 │   └── install.php         one-time first-seller setup (delete after use)
-├── uploads/          Product photos (script execution disabled)
+├── uploads/          Legacy photo folder, no longer written to
 └── MySQL             products, admin_users, orders, order_items
 ```
 
@@ -43,13 +44,14 @@ Without a reachable API the shop shows its empty state and the back office
 shows a preview with sample data. To develop against the deployed API, set
 `NEXT_PUBLIC_API_BASE=https://sareevibes.com/api` in `.env.local` and add
 `http://localhost:3000` to `allowed_origins` in the server's
-`api/config.php`.
+`sareevibes-config.php`. For a local PHP API, put the config in
+`api/config.php` (git-ignored fallback).
 
 ## Deployment (GitHub Actions → deploy branch → Hostinger)
 
 Hostinger's Git auto-deploy only *copies* files into `public_html/` — shared
 hosting cannot run `next build`, and it cannot create the MySQL database or
-`api/config.php`. So the build happens in GitHub Actions
+the API config. So the build happens in GitHub Actions
 (`.github/workflows/deploy.yml`):
 
 ```
@@ -62,12 +64,26 @@ push to main
 
 The `deploy` branch root contains `index.html`, `.htaccess`, `_next/`,
 `api/*.php` and `uploads/.htaccess` — no source code, no `node_modules`,
-and never `api/config.php` (DB credentials exist only on the server).
-Product photos are not in git either; they live in `uploads/` on the
-server. Caution: because Hostinger deploys by syncing the branch, keep
-server-only files (`api/config.php`, `uploads/*` photos) in mind — if a
-deploy ever removes them, restore `config.php` from your copy and re-upload
-photos; the database itself is untouched by deploys.
+and never any credentials.
+
+> **Warning: Hostinger's Git deploy deletes server-only files inside
+> `public_html/`.** Every deploy syncs the branch, and anything not in it is
+> removed. Never keep the config or photos inside `public_html/`.
+
+Server-only files therefore live one level above it, where deploys don't
+reach:
+
+```
+domains/sareevibes.com/
+├── sareevibes-config.php    DB credentials (you create this)
+├── sareevibes-uploads/      product photos (created on first upload)
+└── public_html/             replaced by every deploy
+```
+
+Photos are served by `/api/image.php?f=<filename>`. Products saved with old
+`/uploads/<filename>` paths are returned with the new URL automatically; if
+such a file still exists in `public_html/uploads/`, move it to
+`sareevibes-uploads/` before the next deploy deletes it.
 
 ### One-time Hostinger setup (needs the account owner's action)
 
@@ -79,10 +95,13 @@ photos; the database itself is untouched by deploys.
    database and user, and note the database name, username and password.
 3. **Import the schema** — hPanel → Databases → phpMyAdmin → select the new
    database → Import → upload `api/schema.sql`.
-4. **Configure the API** — in File Manager, copy `api/config.example.php`
-   to `api/config.php` and fill in the MySQL credentials from step 2.
-   `config.php` is git-ignored; never commit it or paste the DB password
-   into chat/email.
+4. **Configure the API** — in File Manager, copy
+   `public_html/api/config.example.php` to the folder **above**
+   `public_html`, rename it to `sareevibes-config.php` (full path:
+   `domains/sareevibes.com/sareevibes-config.php`), and fill in the MySQL
+   credentials from step 2. Do not put it inside `public_html`: the next
+   deploy would delete it. Never commit it or paste the DB password into
+   chat/email.
 5. **Create the seller login** — open `https://sareevibes.com/api/install.php`,
    create the first seller account, then **delete `api/install.php`** from
    the server immediately. (It also refuses to run once an admin exists.)

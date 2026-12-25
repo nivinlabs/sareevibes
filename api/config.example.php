@@ -2,9 +2,12 @@
 /**
  * SareeVibes API configuration — TEMPLATE.
  *
- * On the server, copy this file to `config.php` (same folder) and fill in
- * the real MySQL credentials from hPanel → Databases → MySQL Databases.
- * `config.php` is git-ignored and must NEVER be committed or shared.
+ * On the server, copy this file one level ABOVE public_html, name it
+ * `sareevibes-config.php`, and fill in the real MySQL credentials from
+ * hPanel → Databases → MySQL Databases. Do not keep it inside public_html:
+ * Hostinger's Git deploy deletes server-only files there.
+ * For local development, `api/config.php` also works (git-ignored).
+ * The real config must NEVER be committed or shared.
  */
 return [
     // MySQL (Hostinger shared hosting: host is almost always "localhost")
@@ -13,12 +16,8 @@ return [
     'db_user' => 'u123456789_seller',
     'db_pass' => 'CHANGE_ME',
 
-    // Where uploaded product photos are stored, relative to the site root.
-    // The folder must exist and be writable by PHP (755 is usually enough).
-    'upload_dir' => __DIR__ . '/../uploads',
-    'upload_url' => '/uploads',
-
-    // Max photo size in bytes (5 MB).
+    // Max photo size in bytes (5 MB). Photos are stored in
+    // sareevibes-uploads/ above public_html, created automatically.
     'max_upload_bytes' => 5 * 1024 * 1024,
 
     // PHP session cookie name for the seller login.

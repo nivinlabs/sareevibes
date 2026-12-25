@@ -22,7 +22,7 @@ export interface Product {
   description: string;
   fabric: string;
   colour: string;
-  /** Uploaded photo paths, e.g. ["/uploads/abc.jpg"]. Empty for samples. */
+  /** Uploaded photo paths, e.g. ["/api/image.php?f=abc.jpg"]. Empty for samples. */
   images: string[];
   /** CSS gradient placeholder shown when a product has no photo yet. */
   drape?: string;

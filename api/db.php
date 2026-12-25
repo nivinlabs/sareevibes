@@ -1,14 +1,22 @@
 <?php
 declare(strict_types=1);
 
-/** Load config once and hand out a shared PDO connection. */
+/**
+ * Load config once. The live config sits one level ABOVE public_html,
+ * because Hostinger's Git deploy deletes server-only files inside it;
+ * api/config.php is only a fallback for local development.
+ */
 function sv_config(): array
 {
     static $config = null;
     if ($config === null) {
-        $path = __DIR__ . '/config.php';
+        $path = dirname(__DIR__, 2) . '/sareevibes-config.php';
         if (!is_file($path)) {
-            sv_json(['error' => 'API not configured yet (api/config.php missing).'], 503);
+            $path = __DIR__ . '/config.php';
+        }
+        if (!is_file($path)) {
+            sv_json(['error' => 'API not configured yet: no sareevibes-config.php one level above '
+                . 'public_html, and no fallback api/config.php.'], 503);
         }
         $config = require $path;
     }
