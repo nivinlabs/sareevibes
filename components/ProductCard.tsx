@@ -1,16 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { formatINR, type Product } from "@/lib/products";
+import { formatINR, productDrape, type Product } from "@/lib/products";
 import { useCart } from "./CartProvider";
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
   const outOfStock = product.stock <= 0;
+  const photo = product.images[0];
   return (
     <article className="card">
       <Link href={`/product/${product.slug}`}>
-        <div className="drape" style={{ background: product.drape }} aria-hidden="true" />
+        {photo ? (
+          // Plain <img>: photos are served from /uploads on the same
+          // shared hosting; next/image optimisation needs a server.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="card-photo" src={photo} alt={product.name} loading="lazy" />
+        ) : (
+          <div
+            className="drape"
+            style={{ background: productDrape(product) }}
+            aria-hidden="true"
+          />
+        )}
       </Link>
       <div className="card-body">
         <div className="card-category">{product.category}</div>
@@ -27,7 +39,7 @@ export default function ProductCard({ product }: { product: Product }) {
           type="button"
           className="btn btn-small"
           disabled={outOfStock}
-          onClick={() => add(product.id)}
+          onClick={() => add(product)}
         >
           {outOfStock ? "Out of Stock" : "Add to Cart"}
         </button>

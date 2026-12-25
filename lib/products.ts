@@ -1,11 +1,9 @@
 /**
- * Product catalogue — Phase 1 uses this typed local data.
- * Phase 2 replaces it with Supabase (Postgres) queries; the Product
- * type is designed to map 1:1 onto the planned `products` table.
+ * Product type shared by the storefront, back office and the PHP/MySQL
+ * API (api/). The sample catalogue below is only a fallback: when the
+ * API is reachable, live products from MySQL replace it (see lib/api.ts).
  *
- * NOTE: every product below is SAMPLE data with placeholder prices,
- * so the storefront and back office can be built and reviewed before
- * real sarees, photos and prices are loaded by the seller.
+ * NOTE: every product below is SAMPLE data with placeholder prices.
  */
 
 export type Category = "Silk" | "Cotton" | "Daily Wear" | "Festive";
@@ -20,12 +18,14 @@ export interface Product {
   /** Optional strike-through MRP in INR. */
   mrp?: number;
   stock: number;
-  status: "active" | "draft" | "hidden";
+  status: "live" | "draft";
   description: string;
   fabric: string;
   colour: string;
-  /** CSS gradient used as a placeholder until real photos are uploaded. */
-  drape: string;
+  /** Uploaded photo paths, e.g. ["/uploads/abc.jpg"]. Empty for samples. */
+  images: string[];
+  /** CSS gradient placeholder shown when a product has no photo yet. */
+  drape?: string;
   featured?: boolean;
 }
 
@@ -40,12 +40,13 @@ export const products: Product[] = [
     price: 4999,
     mrp: 6999,
     stock: 5,
-    status: "active",
+    status: "live",
     description:
       "Sample product. Replace with the real saree name, weave details, blouse piece information and care instructions.",
     fabric: "Pure silk with zari border (sample)",
     colour: "Maroon / Gold",
     drape: "linear-gradient(140deg,#7a0f2b,#b02a4a 55%,#d4a24a)",
+    images: [],
     featured: true,
   },
   {
@@ -56,11 +57,12 @@ export const products: Product[] = [
     price: 2999,
     mrp: 3999,
     stock: 8,
-    status: "active",
+    status: "live",
     description: "Sample product. Lightweight soft silk for festive days and family functions.",
     fabric: "Soft silk (sample)",
     colour: "Peacock blue",
     drape: "linear-gradient(140deg,#0b3b5b,#14708c 55%,#d4a24a)",
+    images: [],
     featured: true,
   },
   {
@@ -71,11 +73,12 @@ export const products: Product[] = [
     price: 1199,
     mrp: 1599,
     stock: 20,
-    status: "active",
+    status: "live",
     description: "Sample product. Breathable cotton for all-day comfort in warm weather.",
     fabric: "Cotton (sample)",
     colour: "Teal",
     drape: "linear-gradient(140deg,#0f5b57,#1b8a7d 55%,#e8cf9a)",
+    images: [],
     featured: true,
   },
   {
@@ -85,11 +88,12 @@ export const products: Product[] = [
     category: "Cotton",
     price: 999,
     stock: 15,
-    status: "active",
+    status: "live",
     description: "Sample product. Handloom-look cotton with a contrasting border.",
     fabric: "Cotton (sample)",
     colour: "Mustard",
     drape: "linear-gradient(140deg,#8a5a0f,#c9973f 55%,#7a0f2b)",
+    images: [],
   },
   {
     id: "sample-5",
@@ -99,11 +103,12 @@ export const products: Product[] = [
     price: 799,
     mrp: 1099,
     stock: 30,
-    status: "active",
+    status: "live",
     description: "Sample product. Easy-drape daily wear saree for office and errands.",
     fabric: "Georgette blend (sample)",
     colour: "Lavender",
     drape: "linear-gradient(140deg,#31456e,#5b7bb4 55%,#d9c7e7)",
+    images: [],
     featured: true,
   },
   {
@@ -113,11 +118,12 @@ export const products: Product[] = [
     category: "Daily Wear",
     price: 749,
     stock: 0,
-    status: "active",
+    status: "live",
     description: "Sample product. Shown as out of stock to preview that state.",
     fabric: "Chiffon blend (sample)",
     colour: "Rose pink",
     drape: "linear-gradient(140deg,#8c1d3a,#d96a8a 55%,#f6d8c3)",
+    images: [],
   },
   {
     id: "sample-7",
@@ -127,11 +133,12 @@ export const products: Product[] = [
     price: 3499,
     mrp: 4999,
     stock: 6,
-    status: "active",
+    status: "live",
     description: "Sample product. Statement festive drape with shimmer border.",
     fabric: "Art silk (sample)",
     colour: "Royal purple",
     drape: "linear-gradient(140deg,#5b1a7a,#9b3fa8 55%,#e8a13f)",
+    images: [],
     featured: true,
   },
   {
@@ -146,11 +153,12 @@ export const products: Product[] = [
     fabric: "Art silk (sample)",
     colour: "Emerald",
     drape: "linear-gradient(140deg,#0c4a2e,#1b8a5a 55%,#d4a24a)",
+    images: [],
   },
 ];
 
 /** Products customers can see. */
-export const activeProducts = products.filter((p) => p.status === "active");
+export const activeProducts = products.filter((p) => p.status === "live");
 
 export function getProduct(slug: string): Product | undefined {
   return activeProducts.find((p) => p.slug === slug);
@@ -158,4 +166,16 @@ export function getProduct(slug: string): Product | undefined {
 
 export function formatINR(amount: number): string {
   return "₹" + amount.toLocaleString("en-IN");
+}
+
+/** Gradient placeholder per category, for products without a photo. */
+export const categoryDrapes: Record<Category, string> = {
+  Silk: "linear-gradient(140deg,#7a0f2b,#b02a4a 55%,#d4a24a)",
+  Cotton: "linear-gradient(140deg,#0f5b57,#1b8a7d 55%,#e8cf9a)",
+  "Daily Wear": "linear-gradient(140deg,#31456e,#5b7bb4 55%,#d9c7e7)",
+  Festive: "linear-gradient(140deg,#5b1a7a,#9b3fa8 55%,#e8a13f)",
+};
+
+export function productDrape(product: Product): string {
+  return product.drape ?? categoryDrapes[product.category];
 }

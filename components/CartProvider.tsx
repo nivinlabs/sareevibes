@@ -9,10 +9,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { activeProducts, type Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
 
+/**
+ * Cart lines store a snapshot of the product (name/price/photo) so the
+ * cart works for live API products, not just the built-in samples.
+ * Prices are re-verified server-side at checkout in the Razorpay phase.
+ */
 export interface CartLine {
-  product: Product;
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  image: string | null;
   qty: number;
 }
 
@@ -20,25 +29,23 @@ interface CartContextValue {
   lines: CartLine[];
   count: number;
   total: number;
-  add: (productId: string) => void;
+  add: (product: Product) => void;
   remove: (productId: string) => void;
   setQty: (productId: string, qty: number) => void;
   clear: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "sareevibes-cart-v1";
-
-type CartState = Record<string, number>;
+const STORAGE_KEY = "sareevibes-cart-v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<CartState>({});
+  const [lines, setLines] = useState<CartLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setState(JSON.parse(raw) as CartState);
+      if (raw) setLines(JSON.parse(raw) as CartLine[]);
     } catch {
       // ignore corrupt storage
     }
@@ -46,19 +53,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state, hydrated]);
+    if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  }, [lines, hydrated]);
 
-  const add = useCallback((productId: string) => {
-    setState((s) => ({ ...s, [productId]: (s[productId] ?? 0) + 1 }));
+  const add = useCallback((product: Product) => {
+    setLines((prev) => {
+      const existing = prev.find((l) => l.id === product.id);
+      if (existing) {
+        return prev.map((l) =>
+          l.id === product.id ? { ...l, qty: l.qty + 1, price: product.price } : l,
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          price: product.price,
+          image: product.images[0] ?? null,
+          qty: 1,
+        },
+      ];
+    });
   }, []);
 
   const remove = useCallback((productId: string) => {
-    setState((s) => {
-      const next = { ...s };
-      delete next[productId];
-      return next;
-    });
+    setLines((prev) => prev.filter((l) => l.id !== productId));
   }, []);
 
   const setQty = useCallback(
@@ -66,31 +87,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (qty <= 0) {
         remove(productId);
       } else {
-        setState((s) => ({ ...s, [productId]: qty }));
+        setLines((prev) =>
+          prev.map((l) => (l.id === productId ? { ...l, qty } : l)),
+        );
       }
     },
     [remove],
   );
 
-  const clear = useCallback(() => setState({}), []);
+  const clear = useCallback(() => setLines([]), []);
 
-  const value = useMemo<CartContextValue>(() => {
-    const lines = Object.entries(state)
-      .map(([id, qty]) => {
-        const product = activeProducts.find((p) => p.id === id);
-        return product ? { product, qty } : null;
-      })
-      .filter((l): l is CartLine => l !== null);
-    return {
+  const value = useMemo<CartContextValue>(
+    () => ({
       lines,
       count: lines.reduce((n, l) => n + l.qty, 0),
-      total: lines.reduce((n, l) => n + l.qty * l.product.price, 0),
+      total: lines.reduce((n, l) => n + l.qty * l.price, 0),
       add,
       remove,
       setQty,
       clear,
-    };
-  }, [state, add, remove, setQty, clear]);
+    }),
+    [lines, add, remove, setQty, clear],
+  );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

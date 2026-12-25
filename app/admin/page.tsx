@@ -1,25 +1,40 @@
-import AdminNav from "@/components/AdminNav";
-import { products } from "@/lib/products";
+"use client";
 
-export default function AdminDashboardPage() {
-  const active = products.filter((p) => p.status === "active").length;
-  const drafts = products.filter((p) => p.status === "draft").length;
-  const outOfStock = products.filter((p) => p.stock <= 0).length;
-  const totalStock = products.reduce((n, p) => n + p.stock, 0);
+import { useEffect, useState } from "react";
+import AdminNav from "@/components/AdminNav";
+import AdminGuard from "@/components/AdminGuard";
+import { products as sampleProducts, type Product } from "@/lib/products";
+import { adminListProducts } from "@/lib/api";
+
+function Dashboard({ loggedIn }: { loggedIn: boolean }) {
+  const [items, setItems] = useState<Product[]>(sampleProducts);
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    let cancelled = false;
+    adminListProducts()
+      .then((live) => {
+        if (!cancelled) setItems(live);
+      })
+      .catch(() => {
+        // Keep sample stats if the list call fails.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loggedIn]);
+
+  const live = items.filter((p) => p.status === "live").length;
+  const drafts = items.filter((p) => p.status === "draft").length;
+  const outOfStock = items.filter((p) => p.stock <= 0).length;
+  const totalStock = items.reduce((n, p) => n + p.stock, 0);
 
   return (
-    <div className="admin-wrap">
-      <h1>Seller Back Office</h1>
-      <p className="admin-sub">
-        Welcome to the SareeVibes seller dashboard. This Phase 1 skeleton runs on
-        sample data — seller login (Supabase Auth), live product uploads and order
-        management wire up in the next phases.
-      </p>
-      <AdminNav />
-
+    <>
+      <AdminNav loggedIn={loggedIn} />
       <div className="stat-grid">
         <div className="stat">
-          <div className="value">{active}</div>
+          <div className="value">{live}</div>
           <div className="label">Live products</div>
         </div>
         <div className="stat">
@@ -39,12 +54,26 @@ export default function AdminDashboardPage() {
           <div className="label">Orders (checkout coming soon)</div>
         </div>
       </div>
-
       <div className="notice">
-        Next steps: connect Supabase so products you upload here appear in the shop
-        instantly, add seller login so only you can open this page, then enable
-        Razorpay checkout so orders start flowing in.
+        {loggedIn
+          ? "Products you add or edit here appear in the shop instantly. Next phase: Razorpay checkout so orders start flowing in."
+          : "Once the PHP/MySQL API is deployed on Hostinger, log in here to upload real sarees with photos, prices and stock."}
       </div>
+    </>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <div className="admin-wrap">
+      <h1>Seller Back Office</h1>
+      <p className="admin-sub">
+        Welcome to the SareeVibes seller dashboard — upload and maintain your
+        sarees, and (soon) manage orders.
+      </p>
+      <AdminGuard allowSamplePreview>
+        {(admin) => <Dashboard loggedIn={admin !== null} />}
+      </AdminGuard>
     </div>
   );
 }

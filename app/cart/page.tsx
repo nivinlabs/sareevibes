@@ -21,33 +21,35 @@ export default function CartPage() {
         </div>
       ) : (
         <>
-          {lines.map(({ product, qty }) => (
-            <div className="cart-line" key={product.id}>
+          {lines.map((line) => (
+            <div className="cart-line" key={line.id}>
               <div>
-                <h3>{product.name}</h3>
+                <h3>
+                  <Link href={`/product/${line.slug}`}>{line.name}</Link>
+                </h3>
                 <div style={{ color: "var(--muted)" }}>
-                  {formatINR(product.price)} each
+                  {formatINR(line.price)} each
                 </div>
               </div>
               <div className="qty-controls">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
-                  onClick={() => setQty(product.id, qty - 1)}
+                  onClick={() => setQty(line.id, line.qty - 1)}
                 >
                   −
                 </button>
-                <span>{qty}</span>
+                <span>{line.qty}</span>
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() => setQty(product.id, qty + 1)}
+                  onClick={() => setQty(line.id, line.qty + 1)}
                 >
                   +
                 </button>
               </div>
-              <div style={{ fontWeight: "bold" }}>{formatINR(product.price * qty)}</div>
-              <button type="button" className="remove-btn" onClick={() => remove(product.id)}>
+              <div style={{ fontWeight: "bold" }}>{formatINR(line.price * line.qty)}</div>
+              <button type="button" className="remove-btn" onClick={() => remove(line.id)}>
                 Remove
               </button>
             </div>

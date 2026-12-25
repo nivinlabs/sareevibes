@@ -1,13 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
-import { activeProducts, categories } from "@/lib/products";
-
-const categoryDrapes: Record<string, string> = {
-  Silk: "linear-gradient(140deg,#7a0f2b,#b02a4a 55%,#d4a24a)",
-  Cotton: "linear-gradient(140deg,#0f5b57,#1b8a7d 55%,#e8cf9a)",
-  "Daily Wear": "linear-gradient(140deg,#31456e,#5b7bb4 55%,#d9c7e7)",
-  Festive: "linear-gradient(140deg,#5b1a7a,#9b3fa8 55%,#e8a13f)",
-};
+import { activeProducts, categories, categoryDrapes, type Product } from "@/lib/products";
+import { fetchProducts } from "@/lib/api";
 
 const categoryBlurb: Record<string, string> = {
   Silk: "Rich weaves and golden zari for weddings and grand occasions.",
@@ -17,7 +14,26 @@ const categoryBlurb: Record<string, string> = {
 };
 
 export default function HomePage() {
-  const featured = activeProducts.filter((p) => p.featured);
+  // Start with samples so the static page renders instantly, then swap
+  // in live products from the PHP/MySQL API when it responds.
+  const [featured, setFeatured] = useState<Product[]>(
+    activeProducts.filter((p) => p.featured),
+  );
+  const [isSample, setIsSample] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchProducts().then(({ products, isSample }) => {
+      if (cancelled) return;
+      const picked = products.filter((p) => p.featured);
+      setFeatured((picked.length > 0 ? picked : products).slice(0, 8));
+      setIsSample(isSample);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <>
       <div className="hero">
@@ -76,8 +92,9 @@ export default function HomePage() {
         <div className="kicker">Handpicked</div>
         <h2 className="section-title">Featured sarees</h2>
         <p className="sub">
-          A first look at the opening collection. Sample products shown while the
-          real catalogue is being loaded.
+          {isSample
+            ? "A first look at the opening collection. Sample products shown while the real catalogue is being loaded."
+            : "Handpicked favourites from the current collection."}
         </p>
         <div className="grid">
           {featured.map((product) => (

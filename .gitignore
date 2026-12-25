@@ -7,3 +7,11 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Real API config with DB credentials — server only, never commit.
+api/config.php
+
+# Uploaded product photos live on the server, not in git.
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
