@@ -3,26 +3,43 @@
 import { useEffect, useState } from "react";
 import AdminNav from "@/components/AdminNav";
 import AdminGuard from "@/components/AdminGuard";
-import { products as sampleProducts, type Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
 import { adminListProducts } from "@/lib/api";
 
-function Dashboard({ loggedIn }: { loggedIn: boolean }) {
-  const [items, setItems] = useState<Product[]>(sampleProducts);
+function DashboardStats() {
+  const [items, setItems] = useState<Product[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loggedIn) return;
     let cancelled = false;
     adminListProducts()
       .then((live) => {
         if (!cancelled) setItems(live);
       })
-      .catch(() => {
-        // Keep sample stats if the list call fails.
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Could not load the dashboard.");
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [loggedIn]);
+  }, []);
+
+  if (error) {
+    return (
+      <div className="notice notice-error" role="alert">
+        {error}
+      </div>
+    );
+  }
+  if (!items) {
+    return (
+      <p className="empty-state" role="status">
+        Loading…
+      </p>
+    );
+  }
 
   const live = items.filter((p) => p.status === "live").length;
   const drafts = items.filter((p) => p.status === "draft").length;
@@ -31,7 +48,6 @@ function Dashboard({ loggedIn }: { loggedIn: boolean }) {
 
   return (
     <>
-      <AdminNav loggedIn={loggedIn} />
       <div className="stat-grid">
         <div className="stat">
           <div className="value">{live}</div>
@@ -55,9 +71,8 @@ function Dashboard({ loggedIn }: { loggedIn: boolean }) {
         </div>
       </div>
       <div className="notice">
-        {loggedIn
-          ? "Products you add or edit here appear in the shop instantly. Next phase: Razorpay checkout so orders start flowing in."
-          : "Once the PHP/MySQL API is deployed on Hostinger, log in here to upload real sarees with photos, prices and stock."}
+        Products you add or edit here appear in the shop instantly. Next
+        phase: Razorpay checkout so orders start flowing in.
       </div>
     </>
   );
@@ -71,8 +86,13 @@ export default function AdminDashboardPage() {
         Welcome to the SareeVibes seller dashboard — upload and maintain your
         sarees, and (soon) manage orders.
       </p>
-      <AdminGuard allowSamplePreview>
-        {(admin) => <Dashboard loggedIn={admin !== null} />}
+      <AdminGuard>
+        {() => (
+          <>
+            <AdminNav loggedIn />
+            <DashboardStats />
+          </>
+        )}
       </AdminGuard>
     </div>
   );

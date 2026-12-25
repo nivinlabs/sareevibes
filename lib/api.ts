@@ -84,6 +84,9 @@ export async function fetchProduct(slug: string): Promise<Product | null> {
 
 /* ---------------- Seller back office ---------------- */
 
+/** A 200 without the expected JSON, e.g. a static host with no PHP behind it. */
+const BAD_RESPONSE = "The shop server sent an unexpected response.";
+
 export interface AdminUser {
   id: number;
   email: string;
@@ -100,6 +103,7 @@ export async function adminLogin(email: string, password: string): Promise<Admin
 
 export async function adminMe(): Promise<AdminUser> {
   const data = await request<{ admin: AdminUser; csrf_token: string }>("/admin/me.php");
+  if (!data.admin) throw new ApiError(BAD_RESPONSE, 0);
   setCsrfToken(data.csrf_token);
   return data.admin;
 }
@@ -111,6 +115,7 @@ export async function adminLogout(): Promise<void> {
 
 export async function adminListProducts(): Promise<Product[]> {
   const data = await request<{ products: Product[] }>("/admin/products.php");
+  if (!Array.isArray(data.products)) throw new ApiError(BAD_RESPONSE, 0);
   return data.products;
 }
 

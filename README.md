@@ -18,7 +18,7 @@ sareevibes.com (Hostinger shared hosting, public_html/)
 │   ├── admin/products.php  create / edit / delete products
 │   ├── admin/upload.php    product photo upload → ../sareevibes-uploads/
 │   ├── image.php           serves uploaded photos (?f=<filename>)
-│   └── install.php         one-time first-seller setup (delete after use)
+│   └── install.php         one-time first-seller setup (repo only, never deployed)
 ├── uploads/          Legacy photo folder, no longer written to
 └── MySQL             products, admin_users, orders, order_items
 ```
@@ -41,7 +41,7 @@ npm run build      # static export into out/
 ```
 
 Without a reachable API the shop shows its empty state and the back office
-shows a preview with sample data. To develop against the deployed API, set
+shows an error message. To develop against the deployed API, set
 `NEXT_PUBLIC_API_BASE=https://sareevibes.com/api` in `.env.local` and add
 `http://localhost:3000` to `allowed_origins` in the server's
 `sareevibes-config.php`. For a local PHP API, put the config in
@@ -64,7 +64,7 @@ push to main
 
 The `deploy` branch root contains `index.html`, `.htaccess`, `_next/`,
 `api/*.php` and `uploads/.htaccess` — no source code, no `node_modules`,
-and never any credentials.
+never any credentials, and never `api/install.php` (see step 5 below).
 
 > **Warning: Hostinger's Git deploy deletes server-only files inside
 > `public_html/`.** Every deploy syncs the branch, and anything not in it is
@@ -102,9 +102,13 @@ such a file still exists in `public_html/uploads/`, move it to
    credentials from step 2. Do not put it inside `public_html`: the next
    deploy would delete it. Never commit it or paste the DB password into
    chat/email.
-5. **Create the seller login** — open `https://sareevibes.com/api/install.php`,
-   create the first seller account, then **delete `api/install.php`** from
-   the server immediately. (It also refuses to run once an admin exists.)
+5. **Create the seller login** (first-time setup only) — deploys never
+   include `api/install.php`, so upload it from this repo to
+   `public_html/api/` in File Manager, open
+   `https://sareevibes.com/api/install.php`, create the first seller
+   account, then **delete the file from the server** immediately. Later
+   deploys will not bring it back. (It also refuses to run once an admin
+   exists.)
 6. **Log in** at `https://sareevibes.com/admin/login` and add real sarees
    with photos, prices and stock. They appear in the shop instantly.
 
@@ -126,5 +130,5 @@ redeploys automatically. No manual build or upload.
 
 - `index.html` in the repo root is the Phase 0 static page, superseded by
   the Next.js app; it can be deleted in the GitHub UI.
-- Sample products in `lib/products.ts` are placeholders used only by the
-  back office preview when the API is unreachable.
+- There is no sample catalogue: the back office shows "Loading…" until the
+  API answers, and an error message if it cannot be reached.

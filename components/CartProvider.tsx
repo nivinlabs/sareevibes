@@ -13,7 +13,7 @@ import type { Product } from "@/lib/products";
 
 /**
  * Cart lines store a snapshot of the product (name/price/photo) so the
- * cart works for live API products, not just the built-in samples.
+ * cart works for any product from the API.
  * Prices are re-verified server-side at checkout in the Razorpay phase.
  */
 export interface CartLine {

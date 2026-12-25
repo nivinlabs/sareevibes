@@ -5,8 +5,9 @@ declare(strict_types=1);
  * ONE-TIME seller account setup.
  *
  * 1. Create the MySQL database + sareevibes-config.php (above public_html) and import schema.sql first.
- * 2. Open https://sareevibes.com/api/install.php in the browser and create
- *    the first seller login.
+ * 2. Upload this file by hand to public_html/api/ (it is deliberately left
+ *    out of the deploy branch), then open
+ *    https://sareevibes.com/api/install.php and create the first seller login.
  * 3. DELETE this file from the server immediately afterwards.
  *
  * Safety: this script refuses to run once any admin user exists, so it

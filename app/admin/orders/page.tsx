@@ -12,10 +12,10 @@ export default function AdminOrdersPage() {
         with payment status, delivery address and fulfilment actions. The
         orders tables already exist in the database schema.
       </p>
-      <AdminGuard allowSamplePreview>
-        {(admin) => (
+      <AdminGuard>
+        {() => (
           <>
-            <AdminNav loggedIn={admin !== null} />
+            <AdminNav loggedIn />
             <div className="table-scroll">
               <table className="admin-table">
                 <thead>

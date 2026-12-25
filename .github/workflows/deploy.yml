@@ -43,6 +43,8 @@ jobs:
           mkdir -p deploy-dir/api
           cp -a api/. deploy-dir/api/
           rm -f deploy-dir/api/config.php
+          # First-time setup only: uploaded by hand when needed, never published.
+          rm -f deploy-dir/api/install.php
           mkdir -p deploy-dir/uploads
           cp -a uploads/.htaccess deploy-dir/uploads/.htaccess
           test -f deploy-dir/index.html
@@ -50,6 +52,7 @@ jobs:
           test -f deploy-dir/api/products.php
           test -f deploy-dir/uploads/.htaccess
           test ! -e deploy-dir/api/config.php
+          test ! -e deploy-dir/api/install.php
           test ! -e deploy-dir/node_modules
           test ! -e deploy-dir/app
           echo "Deploy tree (top levels):"
