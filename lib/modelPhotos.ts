@@ -50,8 +50,16 @@ export const modelPhotos: Record<string, ModelPhoto> = {
   },
   "wine-maroon-saree-with-gold-elephant-border": {
     src: "/models/wine-maroon-saree-with-gold-elephant-border.webp",
+    enabled: true,
+  },
+  "mustard-saree-with-maroon-peacock-border": {
+    src: "/models/mustard-saree-with-maroon-peacock-border.webp",
     enabled: false,
-    note: "Real body is a purple-plum wine (mauve cast); model is a brownish red-maroon. Real border is wide with two gold elephant bands separated by a plain strip; model border is narrower.",
+    note: "Real border is deep purple-aubergine (model is red-maroon) with a wide gold peacock band and a thin gold stripe at the top edge; real body is a more orange amber (model is yellow ochre).",
+  },
+  "red-saree-with-green-gold-border": {
+    src: "/models/red-saree-with-green-gold-border.webp",
+    enabled: true,
   },
 };
 
