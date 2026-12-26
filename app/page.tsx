@@ -12,11 +12,12 @@ import {
 import { borders, productBorder } from "@/lib/borders";
 import { deliverySummary, returnsSummary } from "@/lib/storeInfo";
 import { fetchProducts } from "@/lib/api";
+import { coverPhoto } from "@/lib/modelPhotos";
 
 const NEW_SAREES_SHOWN = 8;
 
 function SareeTile({ product }: { product: StorefrontProduct }) {
-  const photo = product.images[0];
+  const photo = coverPhoto(product.slug, product.images);
   return (
     <Link className="saree-tile" href={`/product/${product.slug}`}>
       {photo ? (

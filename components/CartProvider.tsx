@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { StorefrontProduct } from "@/lib/products";
+import { coverPhoto } from "@/lib/modelPhotos";
 
 /**
  * Cart lines store a snapshot of the product (name/price/photo) so the
@@ -71,7 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           slug: product.slug,
           name: product.name,
           price: product.price,
-          image: product.images[0] ?? null,
+          image: coverPhoto(product.slug, product.images) ?? null,
           qty: 1,
         },
       ];

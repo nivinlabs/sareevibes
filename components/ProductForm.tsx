@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { isModelSrc, resolvePhotos } from "@/lib/modelPhotos";
 import { categories, type Category, type Product } from "@/lib/products";
 import {
   adminCreateProduct,
@@ -14,7 +15,9 @@ import {
 /** Add/edit product form wired to the PHP API, incl. photo upload. */
 export default function ProductForm({ existing }: { existing?: Product }) {
   const router = useRouter();
-  const [images, setImages] = useState<string[]>(existing?.images ?? []);
+  const [images, setImages] = useState<string[]>(
+    existing ? resolvePhotos(existing.slug, existing.images).map((p) => p.src) : [],
+  );
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -203,7 +206,7 @@ export default function ProductForm({ existing }: { existing?: Product }) {
           {images.length > 0 && (
             <>
               <p className="photo-help">
-                The first photo is the cover shown in the shop. Use the arrows or
+                The first photo is the cover shown in the shop. The model / styling photo is part of the order too. Use the arrows or
                 &ldquo;Make first&rdquo; to change the order, then save.
               </p>
               <ul className="photo-list">
@@ -212,6 +215,9 @@ export default function ProductForm({ existing }: { existing?: Product }) {
                     {i === 0 && <span className="photo-badge">First / Cover</span>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt={`Photo ${i + 1}`} />
+                    {isModelSrc(src) && (
+                      <span className="photo-kind">Model / styling photo</span>
+                    )}
                     <div className="photo-actions">
                       <button
                         type="button"
@@ -234,14 +240,16 @@ export default function ProductForm({ existing }: { existing?: Product }) {
                           Make first
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="photo-remove"
-                        aria-label={`Remove photo ${i + 1}`}
-                        onClick={() => setImages((prev) => prev.filter((p) => p !== src))}
-                      >
-                        Remove
-                      </button>
+                      {!isModelSrc(src) && (
+                        <button
+                          type="button"
+                          className="photo-remove"
+                          aria-label={`Remove photo ${i + 1}`}
+                          onClick={() => setImages((prev) => prev.filter((p) => p !== src))}
+                        >
+                          Remove
+                        </button>
+                      )}
                     </div>
                   </li>
                 ))}

@@ -73,4 +73,44 @@ export function modelPhotoFor(slug: string): string | undefined {
 }
 
 export const MODEL_PHOTO_CAPTION =
-  "Styling preview: a digitally created image to show the drape. Colours may differ slightly from the actual saree; the first photo is the real product. Blouse piece not included.";
+  "Styling preview: a digitally created image to show the drape. Colours may differ slightly from the actual saree; the other photos show the real product. Blouse piece not included.";
+
+export interface PhotoItem {
+  src: string;
+  /** True for the digitally created model/styling photo from public/models/. */
+  isModel: boolean;
+}
+
+export function isModelSrc(src: string): boolean {
+  return src.startsWith("/models/");
+}
+
+/**
+ * The photos of a product in display order, from its saved `images` array.
+ * - Uploaded photos keep their saved order.
+ * - A model photo stored in the array keeps the position the seller chose,
+ *   but only if it is this product's own enabled photo (strays are dropped).
+ * - If the array has no model photo yet (every untouched product), the
+ *   product's model photo is appended last, as before. No data is changed.
+ * - No duplicates. Products with no uploaded photo get no model photo.
+ */
+export function resolvePhotos(slug: string, images: string[]): PhotoItem[] {
+  const model = modelPhotoFor(slug);
+  const seen = new Set<string>();
+  const items: PhotoItem[] = [];
+  for (const src of images) {
+    if (seen.has(src)) continue;
+    if (isModelSrc(src) && src !== model) continue;
+    seen.add(src);
+    items.push({ src, isModel: isModelSrc(src) });
+  }
+  if (model && !seen.has(model) && items.length > 0) {
+    items.push({ src: model, isModel: true });
+  }
+  return items;
+}
+
+/** First photo shown for a product (shop cards, home page, cart). */
+export function coverPhoto(slug: string, images: string[]): string | undefined {
+  return resolvePhotos(slug, images)[0]?.src;
+}

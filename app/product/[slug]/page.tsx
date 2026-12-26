@@ -5,7 +5,7 @@ import Link from "next/link";
 import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { fetchProduct } from "@/lib/api";
 import { whatsappOrderUrl } from "@/lib/whatsappOrder";
-import { modelPhotoFor } from "@/lib/modelPhotos";
+import { resolvePhotos } from "@/lib/modelPhotos";
 import ProductGallery from "./ProductGallery";
 import AddToCartButton from "./AddToCartButton";
 
@@ -46,14 +46,13 @@ export default function ProductPage() {
     );
   }
 
-  const photo = product.images[0];
+  const photos = resolvePhotos(product.slug, product.images);
 
   return (
     <div className="product-detail">
-      {photo ? (
+      {photos.length > 0 ? (
         <ProductGallery
-          photos={product.images}
-          modelSrc={modelPhotoFor(product.slug)}
+          photos={photos}
           name={product.name}
         />
       ) : (

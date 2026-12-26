@@ -2,58 +2,54 @@
 
 import { useState } from "react";
 import SareePhoto from "@/components/SareePhoto";
-import { MODEL_PHOTO_CAPTION } from "@/lib/modelPhotos";
+import { MODEL_PHOTO_CAPTION, type PhotoItem } from "@/lib/modelPhotos";
 
 /**
- * Product photo gallery. `photos[0]` is the seller's original photo and is
- * shown first. `modelSrc`, when present, is the extra styling photo shown
- * on a model. With a single photo this renders exactly as before.
+ * Product photo gallery in the seller's saved order (the first photo is the
+ * one selected). A model/styling photo can sit anywhere in the list; it is
+ * always shown with its "digitally created" caption.
  */
 export default function ProductGallery({
   photos,
-  modelSrc,
   name,
 }: {
-  photos: string[];
-  modelSrc?: string;
+  photos: PhotoItem[];
   name: string;
 }) {
-  const all = modelSrc ? [...photos, modelSrc] : photos;
   const [index, setIndex] = useState(0);
-  const current = all[index] ?? all[0];
-  const isModel = modelSrc !== undefined && current === modelSrc;
+  const current = photos[index] ?? photos[0];
 
   return (
     <div className="product-photo">
-      {isModel ? (
+      {current.isModel ? (
         <>
           <span className="model-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current} alt={`${name} draped on a model`} />
+            <img src={current.src} alt={`${name} draped on a model`} />
           </span>
           <p className="model-caption">{MODEL_PHOTO_CAPTION}</p>
         </>
       ) : (
-        <SareePhoto src={current} alt={name} eager />
+        <SareePhoto src={current.src} alt={name} eager />
       )}
-      {all.length > 1 && (
+      {photos.length > 1 && (
         <div className="gallery-thumbs" role="group" aria-label="Product photos">
-          {all.map((src, i) => (
+          {photos.map((item, i) => (
             <button
               type="button"
-              key={src}
+              key={item.src}
               className={"gallery-thumb" + (i === index ? " active" : "")}
-              aria-label={src === modelSrc ? "View on model" : `View photo ${i + 1}`}
+              aria-label={item.isModel ? "View on model" : `View photo ${i + 1}`}
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="lazy" />
+              <img src={item.src} alt="" loading="lazy" />
             </button>
           ))}
         </div>
       )}
-      <a href={current} target="_blank" rel="noopener">
+      <a href={current.src} target="_blank" rel="noopener">
         See the full photo
       </a>
     </div>

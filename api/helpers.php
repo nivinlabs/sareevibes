@@ -174,6 +174,11 @@ function sv_image_url(string $name): string
 /** Current URL for a stored image path (also old /uploads/ ones); null if invalid. */
 function sv_normalise_image(mixed $img): ?string
 {
+    // Repo-shipped styling photos (public/models/<slug>.webp) can sit in the
+    // list so the seller can order them among the uploaded photos.
+    if (is_string($img) && preg_match('#^/models/[a-z0-9-]{1,190}\.webp$#D', $img) === 1) {
+        return $img;
+    }
     foreach (['/api/image.php?f=', '/uploads/'] as $prefix) {
         if (is_string($img) && str_starts_with($img, $prefix)) {
             $name = substr($img, strlen($prefix));
