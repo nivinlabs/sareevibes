@@ -38,13 +38,20 @@ export const modelPhotos: Record<string, ModelPhoto> = {
   },
   "maroon-saree-with-green-and-gold-border": {
     src: "/models/maroon-saree-with-green-and-gold-border.webp",
-    enabled: false,
-    note: "Real saree body is plum/purple-magenta (not maroon) with a wide lime/olive-green border and a gold zari stripe band; model is maroon with a dark bottle-green peacock border.",
+    enabled: true,
   },
   "grey-saree-with-maroon-gold-border": {
     src: "/models/grey-saree-with-maroon-gold-border.webp",
+    enabled: true,
+  },
+  "mustard-saree-with-navy-elephant-border": {
+    src: "/models/mustard-saree-with-navy-elephant-border.webp",
+    enabled: true,
+  },
+  "wine-maroon-saree-with-gold-elephant-border": {
+    src: "/models/wine-maroon-saree-with-gold-elephant-border.webp",
     enabled: false,
-    note: "Real saree body is pale lilac/mauve-grey with a dark plum border and thin gold stripes; model is neutral blue-grey with a red-maroon, copper-gold border.",
+    note: "Real body is a purple-plum wine (mauve cast); model is a brownish red-maroon. Real border is wide with two gold elephant bands separated by a plain strip; model border is narrower.",
   },
 };
 
