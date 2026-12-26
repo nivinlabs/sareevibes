@@ -22,18 +22,15 @@ export const modelPhotos: Record<string, ModelPhoto> = {
   },
   "olive-green-saree-with-maroon-elephant-border": {
     src: "/models/olive-green-saree-with-maroon-elephant-border.webp",
-    enabled: false,
-    note: "Model body is a darker, browner olive; real saree is a brighter yellow-green with a darker aubergine-maroon border.",
+    enabled: true,
   },
   "deep-purple-saree-with-gold-elephant-border": {
     src: "/models/deep-purple-saree-with-gold-elephant-border.webp",
-    enabled: false,
-    note: "Model is a rich red-violet; real saree is a dusky blue-violet with wide gold elephant bands.",
+    enabled: true,
   },
   "teal-blue-saree-with-gold-border": {
     src: "/models/teal-blue-saree-with-gold-border.webp",
-    enabled: false,
-    note: "Model is a dark petrol teal with a plain gold border; real saree is a brighter cerulean blue with a deep teal border and gold band.",
+    enabled: true,
   },
 };
 
