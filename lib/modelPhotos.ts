@@ -32,6 +32,20 @@ export const modelPhotos: Record<string, ModelPhoto> = {
     src: "/models/teal-blue-saree-with-gold-border.webp",
     enabled: true,
   },
+  "orange-saree-with-maroon-elephant-border": {
+    src: "/models/orange-saree-with-maroon-elephant-border.webp",
+    enabled: true,
+  },
+  "maroon-saree-with-green-and-gold-border": {
+    src: "/models/maroon-saree-with-green-and-gold-border.webp",
+    enabled: false,
+    note: "Real saree body is plum/purple-magenta (not maroon) with a wide lime/olive-green border and a gold zari stripe band; model is maroon with a dark bottle-green peacock border.",
+  },
+  "grey-saree-with-maroon-gold-border": {
+    src: "/models/grey-saree-with-maroon-gold-border.webp",
+    enabled: false,
+    note: "Real saree body is pale lilac/mauve-grey with a dark plum border and thin gold stripes; model is neutral blue-grey with a red-maroon, copper-gold border.",
+  },
 };
 
 /** Model photo path for a product, or undefined when none/held back. */
