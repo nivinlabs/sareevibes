@@ -31,3 +31,9 @@ export function whatsappOrderUrl(items: OrderItem[]): string {
   ].join("\n");
   return `${whatsapp.url}?text=${encodeURIComponent(message)}`;
 }
+
+/** wa.me link with a short greeting, for "Order on WhatsApp" when no saree is chosen yet. */
+export function whatsappHelloUrl(): string {
+  const message = "Hello SareeVibes, I would like to order a saree.";
+  return `${whatsapp.url}?text=${encodeURIComponent(message)}`;
+}

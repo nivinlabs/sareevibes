@@ -12,6 +12,7 @@ import {
 import { borders, productBorder } from "@/lib/borders";
 import { deliverySummary, returnsSummary } from "@/lib/storeInfo";
 import { fetchProducts } from "@/lib/api";
+import { whatsappHelloUrl } from "@/lib/whatsappOrder";
 import { coverPhoto } from "@/lib/modelPhotos";
 
 const NEW_SAREES_SHOWN = 8;
@@ -67,6 +68,12 @@ export default function HomePage() {
   const singlePrice =
     first && products.every((p) => p.price === first.price) ? first.price : null;
 
+  // "₹1,800" in the hero: the real price when every saree costs the same,
+  // otherwise "from" the lowest price. null while loading (placeholder text is hidden).
+  const lowest = products && products.length > 0 ? Math.min(...products.map((p) => p.price)) : null;
+  const heroPrice =
+    singlePrice !== null ? formatINR(singlePrice) : lowest !== null ? `from ${formatINR(lowest)}` : null;
+
   const borderGroups = borders
     .map((border) => ({
       ...border,
@@ -76,30 +83,77 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <section className="home-hero">
-        <div className="home-hero-text">
-          <div>
-            <p className="tamil" lang="ta">
-              புடவை · அழகு · அன்பு
-            </p>
-            <h1>Cotton sarees with woven gold borders</h1>
-            <p>
+      <section className="home-hero" aria-labelledby="hero-title">
+        <div className="hero-weave" aria-hidden="true" />
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <h1 id="hero-title">
+              <span className="hero-tamil" lang="ta">
+                புடவை · அழகு · அன்பு
+              </span>
+              <span className="hero-hook">
+                Cotton sarees with woven gold borders
+                <span className="hero-price" style={heroPrice === null ? { visibility: "hidden" } : undefined}>
+                  {" "}
+                  &mdash; {heroPrice ?? "₹1,800"}
+                </span>
+              </span>
+            </h1>
+            <p className="hero-sub">
               Elephants, peacocks and temple peaks on soft cotton.
-              {singlePrice !== null && ` Every saree ${formatINR(singlePrice)}.`}
             </p>
-            <Link className="btn-block" href="/shop">
-              Shop sarees
-            </Link>
+            <div className="hero-ctas">
+              <Link className="hero-btn hero-btn-primary" href="/shop">
+                Shop sarees
+              </Link>
+              <a
+                className="hero-btn hero-btn-ghost"
+                href={whatsappHelloUrl()}
+                target="_blank"
+                rel="noopener"
+              >
+                Order on WhatsApp
+              </a>
+            </div>
+            <p className="hero-trust">
+              7-day delivery <span aria-hidden="true">·</span> Free delivery above 2
+              sarees <span aria-hidden="true">·</span> Blouse piece not included
+            </p>
+          </div>
+          <div className="hero-collage">
+            <figure className="hero-panel hero-panel-large">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/home/hero-model-teal.webp"
+                width={630}
+                height={1120}
+                fetchPriority="high"
+                alt="A woman in a teal blue cotton saree with a gold woven border, smiling"
+              />
+            </figure>
+            <figure className="hero-panel hero-panel-a">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/home/hero-model-magenta.webp"
+                width={440}
+                height={573}
+                loading="lazy"
+                alt="A woman in a magenta cotton saree with a navy peacock border"
+              />
+            </figure>
+            <figure className="hero-panel hero-panel-b">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/home/hero-model-mustard.webp"
+                width={440}
+                height={573}
+                loading="lazy"
+                alt="A woman in a mustard cotton saree with a navy elephant border"
+              />
+            </figure>
           </div>
         </div>
-        <div className="home-hero-photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/home/hero.jpg"
-            alt="Wine maroon cotton saree with rows of gold elephants and temple peaks along the border"
-            fetchPriority="high"
-          />
-        </div>
+        <div className="hero-weave" aria-hidden="true" />
       </section>
 
       <section className="home-section">
