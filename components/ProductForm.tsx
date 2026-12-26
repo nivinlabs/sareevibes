@@ -20,6 +20,16 @@ export default function ProductForm({ existing }: { existing?: Product }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  function movePhoto(from: number, to: number) {
+    setImages((prev) => {
+      if (to < 0 || to >= prev.length) return prev;
+      const next = [...prev];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  }
+
   async function onPhoto(file: File | undefined) {
     if (!file) return;
     setError(null);
@@ -191,21 +201,52 @@ export default function ProductForm({ existing }: { existing?: Product }) {
           />
           {uploading && <span>Uploading photo…</span>}
           {images.length > 0 && (
-            <div className="thumb-row">
-              {images.map((src) => (
-                <span className="thumb" key={src}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="Uploaded saree" />
-                  <button
-                    type="button"
-                    aria-label="Remove photo"
-                    onClick={() => setImages((prev) => prev.filter((p) => p !== src))}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
+            <>
+              <p className="photo-help">
+                The first photo is the cover shown in the shop. Use the arrows or
+                &ldquo;Make first&rdquo; to change the order, then save.
+              </p>
+              <ul className="photo-list">
+                {images.map((src, i) => (
+                  <li className={"photo-item" + (i === 0 ? " is-first" : "")} key={src}>
+                    {i === 0 && <span className="photo-badge">First / Cover</span>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`Photo ${i + 1}`} />
+                    <div className="photo-actions">
+                      <button
+                        type="button"
+                        aria-label={`Move photo ${i + 1} earlier`}
+                        disabled={i === 0}
+                        onClick={() => movePhoto(i, i - 1)}
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Move photo ${i + 1} later`}
+                        disabled={i === images.length - 1}
+                        onClick={() => movePhoto(i, i + 1)}
+                      >
+                        →
+                      </button>
+                      {i !== 0 && (
+                        <button type="button" onClick={() => movePhoto(i, 0)}>
+                          Make first
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="photo-remove"
+                        aria-label={`Remove photo ${i + 1}`}
+                        onClick={() => setImages((prev) => prev.filter((p) => p !== src))}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
 

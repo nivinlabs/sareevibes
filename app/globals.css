@@ -300,3 +300,15 @@ table.admin-table th { background: var(--maroon); color: #fff; font-weight: norm
 .gallery-thumb { padding: 0; border: 2px solid transparent; border-radius: 12px; background: none; cursor: pointer; }
 .gallery-thumb.active { border-color: var(--maroon); }
 .gallery-thumb img { width: 72px; height: 90px; object-fit: cover; border-radius: 10px; display: block; }
+
+/* Admin: photo ordering */
+.photo-help { font-size: 0.9rem; color: var(--muted); margin: 6px 0 0; }
+.photo-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.photo-item { position: relative; width: 150px; border: 2px solid var(--line); border-radius: 12px; padding: 8px; background: #fff; }
+.photo-item.is-first { border-color: var(--maroon); }
+.photo-item img { display: block; width: 100%; height: 170px; object-fit: cover; border-radius: 8px; }
+.photo-badge { position: absolute; top: 14px; left: 14px; background: var(--maroon); color: #fff; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.photo-actions button { min-height: 40px; min-width: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--maroon); font-family: inherit; font-size: 0.9rem; cursor: pointer; }
+.photo-actions button:disabled { opacity: 0.35; cursor: default; }
+.photo-actions .photo-remove { color: #8c1d1d; }
