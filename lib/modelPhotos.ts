@@ -32,6 +32,38 @@ export const modelPhotos: Record<string, ModelPhoto> = {
     src: "/models/teal-blue-saree-with-gold-border.webp",
     enabled: true,
   },
+  "orange-saree-with-maroon-elephant-border": {
+    src: "/models/orange-saree-with-maroon-elephant-border.webp",
+    enabled: true,
+  },
+  "maroon-saree-with-green-and-gold-border": {
+    src: "/models/maroon-saree-with-green-and-gold-border.webp",
+    enabled: true,
+  },
+  "grey-saree-with-maroon-gold-border": {
+    src: "/models/grey-saree-with-maroon-gold-border.webp",
+    enabled: true,
+  },
+  "mustard-saree-with-navy-elephant-border": {
+    src: "/models/mustard-saree-with-navy-elephant-border.webp",
+    enabled: true,
+  },
+  "wine-maroon-saree-with-gold-elephant-border": {
+    src: "/models/wine-maroon-saree-with-gold-elephant-border.webp",
+    enabled: true,
+  },
+  "mustard-saree-with-maroon-peacock-border": {
+    src: "/models/mustard-saree-with-maroon-peacock-border.webp",
+    enabled: true,
+  },
+  "red-saree-with-green-gold-border": {
+    src: "/models/red-saree-with-green-gold-border.webp",
+    enabled: true,
+  },
+  "mustard-saree-with-maroon-elephant-border": {
+    src: "/models/mustard-saree-with-maroon-elephant-border.webp",
+    enabled: true,
+  },
 };
 
 /** Model photo path for a product, or undefined when none/held back. */
