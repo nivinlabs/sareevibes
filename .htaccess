@@ -1,0 +1,18 @@
+# SareeVibes on Hostinger shared hosting (Apache).
+# Copied into the static export root (out/) at build time.
+
+Options -Indexes
+DirectoryIndex index.html
+
+# Pretty product URLs for products added later via the back office:
+# /product/<any-slug>/ is served by the exported product shell page,
+# which reads the slug from the URL and fetches the product from the API.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^product/[^/]+/?$ /product/__shell__/index.html [L]
+
+# Clean URLs for exported pages (/shop instead of /shop/index.html)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+?)/?$ /$1/index.html [L]
