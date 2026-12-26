@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import SareePhoto from "@/components/SareePhoto";
 import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { fetchProduct } from "@/lib/api";
 import { whatsappOrderUrl } from "@/lib/whatsappOrder";
+import { modelPhotoFor } from "@/lib/modelPhotos";
+import ProductGallery from "./ProductGallery";
 import AddToCartButton from "./AddToCartButton";
 
 /**
@@ -50,12 +51,11 @@ export default function ProductPage() {
   return (
     <div className="product-detail">
       {photo ? (
-        <div className="product-photo">
-          <SareePhoto src={photo} alt={product.name} eager />
-          <a href={photo} target="_blank" rel="noopener">
-            See the full photo
-          </a>
-        </div>
+        <ProductGallery
+          photos={product.images}
+          modelSrc={modelPhotoFor(product.slug)}
+          name={product.name}
+        />
       ) : (
         <div
           className="drape"
@@ -107,16 +107,6 @@ export default function ProductPage() {
             ← Continue shopping
           </Link>
         </p>
-        {product.images.length > 1 && (
-          <div className="thumb-row" style={{ marginTop: 24 }}>
-            {product.images.map((src) => (
-              <span className="thumb" key={src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={product.name} loading="lazy" />
-              </span>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
