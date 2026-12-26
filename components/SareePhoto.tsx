@@ -14,7 +14,7 @@ export default function SareePhoto({
   eager?: boolean;
 }) {
   return (
-    <span className="saree-photo">
+    <span className={"saree-photo" + (src.startsWith("/models/") ? " is-model" : "")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} />
     </span>

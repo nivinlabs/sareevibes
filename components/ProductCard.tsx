@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { formatINR, productDrape, type StorefrontProduct } from "@/lib/products";
 import { useCart } from "./CartProvider";
+import { coverPhoto } from "@/lib/modelPhotos";
 import SareePhoto from "./SareePhoto";
 
 export default function ProductCard({ product }: { product: StorefrontProduct }) {
   const { add } = useCart();
   const outOfStock = !product.available;
-  const photo = product.images[0];
+  const photo = coverPhoto(product.slug, product.images);
   return (
     <article className="card">
       <Link href={`/product/${product.slug}`}>

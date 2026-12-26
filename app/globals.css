@@ -312,3 +312,7 @@ table.admin-table th { background: var(--maroon); color: #fff; font-weight: norm
 .photo-actions button { min-height: 40px; min-width: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--maroon); font-family: inherit; font-size: 0.9rem; cursor: pointer; }
 .photo-actions button:disabled { opacity: 0.35; cursor: default; }
 .photo-actions .photo-remove { color: #8c1d1d; }
+
+/* Model photos are full-length portraits: no fabric zoom, keep the face in frame */
+.saree-photo.is-model img { transform: none; object-position: 50% 18%; }
+.photo-kind { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
