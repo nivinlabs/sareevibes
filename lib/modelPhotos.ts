@@ -60,6 +60,10 @@ export const modelPhotos: Record<string, ModelPhoto> = {
     src: "/models/red-saree-with-green-gold-border.webp",
     enabled: true,
   },
+  "mustard-saree-with-maroon-elephant-border": {
+    src: "/models/mustard-saree-with-maroon-elephant-border.webp",
+    enabled: true,
+  },
 };
 
 /** Model photo path for a product, or undefined when none/held back. */
