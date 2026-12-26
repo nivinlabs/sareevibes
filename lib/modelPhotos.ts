@@ -54,8 +54,7 @@ export const modelPhotos: Record<string, ModelPhoto> = {
   },
   "mustard-saree-with-maroon-peacock-border": {
     src: "/models/mustard-saree-with-maroon-peacock-border.webp",
-    enabled: false,
-    note: "Real border is deep purple-aubergine (model is red-maroon) with a wide gold peacock band and a thin gold stripe at the top edge; real body is a more orange amber (model is yellow ochre).",
+    enabled: true,
   },
   "red-saree-with-green-gold-border": {
     src: "/models/red-saree-with-green-gold-border.webp",
